@@ -593,3 +593,60 @@ footer a {
   max-width: 320px;
   margin: 0 auto;
 }
+
+.email-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+}
+
+.email-list-wrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.email-list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.email-list th,
+.email-list td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e3e8f2;
+  vertical-align: middle;
+}
+
+.email-list th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7590;
+}
+
+.email-list td.file-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-list td.act a {
+  white-space: nowrap;
+}
+
+#zipBtn {
+  margin-top: 10px;
+}
+
+@media (max-width: 760px) {
+  .email-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .email-list td.file-name {
+    max-width: 120px;
+  }
+}

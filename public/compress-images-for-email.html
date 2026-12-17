@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Compress Photos for Email (fit Gmail &amp; Outlook 25 MB) — FileToWhere</title>
+
+<meta name="description"
+content="Shrink several photos at once so they fit in one email under Gmail and Outlook attachment limits. See the size before and after, then download them or a ZIP. Free, private, in your browser.">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://filetowhere.com/compress-images-for-email">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<header>
+<a href="/" class="logo">FileTo<span>Where?</span></a>
+<nav>
+<a href="/#youtube-tools">YouTube Tools</a>
+<a href="/#instagram-tools">Instagram Tools</a>
+<a href="/#linkedin-tools">LinkedIn Tools</a>
+<a href="/#email-tools">Email Tools</a>
+<a href="/privacy">Privacy</a>
+</nav>
+</header>
+
+<main class="tool-page">
+
+<section class="tool-page-header">
+<div class="hero-badge">Destination: Email attachment</div>
+<h1>Compress Photos for Email</h1>
+<p>
+Phone photos are often 3 to 8 MB each, so a handful is already too big to email.
+Choose your photos, pick the limit, and get smaller copies that fit in one message.
+Your photos never leave your browser.
+</p>
+</section>
+
+<section class="tool-panel">
+
+<label class="drop-zone" id="dropZone" for="imageFiles">
+<input type="file" id="imageFiles" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+<strong>Choose photos</strong> or drop them here
+<span class="drop-hint">JPG, PNG, WebP, GIF or BMP. Up to 100 at once.</span>
+</label>
+
+<p class="tool-status" id="status" role="status" aria-live="polite">No photos selected yet.</p>
+
+<div class="email-workspace" id="workspace" hidden>
+
+<div class="email-controls">
+
+<fieldset class="control-group">
+<legend>Email limit (all photos together)</legend>
+<label class="choice"><input type="radio" name="limit" value="25" checked> 25 MB <small>(Gmail, Outlook.com, Yahoo)</small></label>
+<label class="choice"><input type="radio" name="limit" value="20"> 20 MB <small>(many work and Outlook accounts)</small></label>
+<label class="choice"><input type="radio" name="limit" value="10"> 10 MB <small>(strict company mail servers)</small></label>
+<label class="choice"><input type="radio" name="limit" value="5"> 5 MB <small>(fast to send and open on phones)</small></label>
+</fieldset>
+
+<fieldset class="control-group">
+<legend>Longest side</legend>
+<label class="choice"><input type="radio" name="edge" value="2560"> <span class="nw">2560 px</span> <small>(print a 4×6 photo)</small></label>
+<label class="choice"><input type="radio" name="edge" value="1920" checked> <span class="nw">1920 px</span> <small>(full screen, recommended)</small></label>
+<label class="choice"><input type="radio" name="edge" value="1280"> <span class="nw">1280 px</span> <small>(view on phones, smallest)</small></label>
+</fieldset>
+
+<button type="button" class="primary-btn" id="compressBtn">Compress photos</button>
+<p class="result-facts" id="summary" aria-live="polite"></p>
+<button type="button" class="primary-btn" id="zipBtn" hidden>Download all as ZIP</button>
+
+</div>
+
+<div class="email-list-wrap">
+<table class="email-list" id="list">
+<thead><tr><th>Photo</th><th>Before</th><th>After</th><th></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+</section>
+
+<section class="info-home">
+
+<h2>How big can an email attachment be?</h2>
+<p>
+Gmail, Outlook.com and Yahoo Mail let you send about <b>25 MB</b> in one email, counting all
+attachments together. Many work accounts allow 20 MB or less. Source:
+<a href="https://support.microsoft.com/en-us/topic/9e1f02c0-ac68-4e7b-b6fe-7a4075976e42" rel="noopener">Microsoft Support, Outlook.com size limit</a> (checked December 2026).
+</p>
+
+<h2>Why aim under the limit?</h2>
+<p>
+Email turns attachments into text before sending, which makes them about a third bigger.
+So this tool keeps the photos to about 75% of the limit you pick, leaving room for that and for
+your message.
+</p>
+
+<h2>Will my photos look worse?</h2>
+<p>
+At 1920 pixels a photo still fills a laptop screen sharply. The tool first shrinks the
+dimensions, then lowers JPG quality only as much as needed. Photos that are already small
+enough are left as they are, so no file ever gets bigger. The originals on your device are never changed.
+</p>
+
+<h2>Are my photos uploaded?</h2>
+<p>
+No. The photos are read, compressed and saved by your own browser.
+FileToWhere does not receive a copy of them.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<strong>FileToWhere</strong>
+— Prepare files for where they need to go.
+<p>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/contact">Contact</a>
+</p>
+</footer>
+
+<script src="/js/email-compress.js"></script>
+</body>
+</html>
