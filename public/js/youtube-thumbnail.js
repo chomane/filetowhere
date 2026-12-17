@@ -95,7 +95,96 @@
     }
     const g = layout(W, H);
     ctx.drawImage(state.image, g.x, g.y, g.w, g.h);
+    if (text.enabled) drawText(ctx, W, H);
     ctx.restore();
+  }
+
+  /* Optional headline layer, used by the thumbnail maker page. */
+  const textInput = $("thumbText");
+  const text = {
+    enabled: !!textInput,
+    value: "", size: 13, color: "#ffffff", outline: "#000000",
+    align: "left", vpos: "bottom", shade: true, upper: true,
+  };
+  const FONT = '900 {px}px Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif';
+
+  function wrapLines(ctx, str, maxW) {
+    const lines = [];
+    for (const para of str.split(/\n/)) {
+      let line = "";
+      for (const word of para.split(/\s+/).filter(Boolean)) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width <= maxW || !line) line = test;
+        else { lines.push(line); line = word; }
+      }
+      if (line) lines.push(line);
+    }
+    return lines;
+  }
+
+  function drawText(ctx, W, H) {
+    let str = text.value.trim();
+    if (!str) return;
+    if (text.upper) str = str.toUpperCase();
+    let px = Math.round(W * text.size / 100);
+    const pad = W * 0.045;
+    const maxW = text.align === "center" ? W - pad * 2 : W * 0.62;
+    ctx.font = FONT.replace("{px}", px);
+    let lines = wrapLines(ctx, str, maxW);
+    // Shrink until the block fits in 80% of the height.
+    while (lines.length * px * 1.05 > H * 0.8 && px > 8) {
+      px = Math.round(px * 0.9);
+      ctx.font = FONT.replace("{px}", px);
+      lines = wrapLines(ctx, str, maxW);
+    }
+    const lh = px * 1.05;
+    const blockH = lines.length * lh;
+    let top;
+    if (text.vpos === "top") top = pad;
+    else if (text.vpos === "middle") top = (H - blockH) / 2;
+    else top = H - pad * 1.2 - blockH;
+    if (text.shade) {
+      const fromTop = text.vpos === "top";
+      const gr = ctx.createLinearGradient(0, fromTop ? 0 : H, 0, fromTop ? H * 0.75 : H * 0.25);
+      gr.addColorStop(0, "rgba(0,0,0,0.7)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.textAlign = text.align;
+    ctx.textBaseline = "top";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(2, px * 0.14);
+    ctx.strokeStyle = text.outline;
+    ctx.fillStyle = text.color;
+    const x = text.align === "center" ? W / 2 : text.align === "right" ? W - pad : pad;
+    lines.forEach((ln, i) => {
+      const y = top + i * lh;
+      ctx.strokeText(ln, x, y);
+      ctx.fillText(ln, x, y);
+    });
+  }
+
+  if (text.enabled) {
+    const bind = (id, key, ev = "input", get = (el) => el.value) => {
+      const el = $(id);
+      if (!el) return;
+      text[key] = el.type === "checkbox" ? el.checked : (key === "size" ? Number(el.value) : el.value);
+      el.addEventListener(ev, () => {
+        text[key] = el.type === "checkbox" ? el.checked : (key === "size" ? Number(get(el)) : get(el));
+        redraw();
+      });
+    };
+    bind("thumbText", "value");
+    bind("textSize", "size");
+    bind("textColor", "color");
+    bind("outlineColor", "outline");
+    bind("textShade", "shade", "change");
+    bind("textUpper", "upper", "change");
+    document.querySelectorAll('input[name="align"]').forEach((el) =>
+      el.addEventListener("change", () => { text.align = selected("align"); redraw(); }));
+    document.querySelectorAll('input[name="vpos"]').forEach((el) =>
+      el.addEventListener("change", () => { text.vpos = selected("vpos"); redraw(); }));
   }
 
   function updateWarning() {
