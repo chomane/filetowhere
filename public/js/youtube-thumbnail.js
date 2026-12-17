@@ -254,6 +254,22 @@
       ctx.textBaseline = "middle";
       ctx.fillText("Name and progress bar", 12, top / 2);
       ctx.fillText("Reply box", 12, H - bottom / 2);
+    } else if (GUIDE === "linkedin") {
+      // Desktop profile photo covers about x 56-360, y 212-396 of a 1584x396 banner.
+      const k = W / 1584, r = 152 * k, cx = 208 * k, cy = 212 * k + r;
+      ctx.fillStyle = "rgba(10,14,25,0.5)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd84a";
+      ctx.lineWidth = Math.max(2, W / 500);
+      ctx.setLineDash([W / 120, W / 180]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ffd84a";
+      ctx.font = `700 ${Math.round(W / 70)}px system-ui, sans-serif`;
+      ctx.textBaseline = "bottom";
+      ctx.fillText("Profile photo", cx + r + 8, H - 8);
     }
     ctx.restore();
   }
