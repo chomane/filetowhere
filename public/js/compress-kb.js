@@ -120,7 +120,7 @@
     }
     statusEl.textContent = "Done.";
     summary.textContent = `${okCount} image${okCount !== 1 ? "s" : ""} now under ${kb(target)}.` +
-      (missed ? ` ${missed} couldn't get that small.` : "") + " Download them from the list.";
+      (missed ? ` ${missed} couldn't get that small.` : "") + (items.length > 1 ? " Download them from the list." : " Download it from the list.");
     goBtn.disabled = false;
   }
 
