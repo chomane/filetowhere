@@ -343,7 +343,6 @@ footer a {
 #editCanvas {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
   touch-action: none;
 }
 
@@ -570,4 +569,17 @@ footer a {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
+}
+
+.canvas-frame.is-square {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.feed-thumb.round {
+  border-radius: 50%;
+}
+
+.feed-thumb {
+  max-width: 100%;
 }
