@@ -650,3 +650,13 @@ footer a {
     max-width: 120px;
   }
 }
+
+.related-tools {
+  max-width: 1100px;
+  margin: 40px auto 0;
+  padding: 0 20px;
+}
+
+.related-tools h2 {
+  margin-bottom: 18px;
+}
