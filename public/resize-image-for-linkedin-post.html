@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Resize Image for LinkedIn Post (1200×627) — FileToWhere</title>
+
+<meta name="description"
+content="Resize any image to 1200×627 for LinkedIn posts and shared links, so nothing important is cropped in the feed. Free, private, in your browser.">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://filetowhere.com/resize-image-for-linkedin-post">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body data-dest="LinkedIn" data-slug="linkedin-post" data-max-mb="8" data-min-width="600" data-guide="" data-done-hint="Add it to a post with the photo button on LinkedIn.">
+
+
+<header>
+<a href="/" class="logo">FileTo<span>Where?</span></a>
+<nav>
+<a href="/#youtube-tools">YouTube Tools</a>
+<a href="/#instagram-tools">Instagram Tools</a>
+<a href="/#linkedin-tools">LinkedIn Tools</a>
+<a href="/privacy">Privacy</a>
+</nav>
+</header>
+
+<main class="tool-page">
+
+<section class="tool-page-header">
+<div class="hero-badge">Destination: LinkedIn post image</div>
+<h1>Resize Image for LinkedIn Post</h1>
+<p>
+Wide 1.91:1 images, 1200 × 627 pixels, show in full in the LinkedIn feed and as link previews.
+Frame your image and download it ready to share. Your image never leaves your browser.
+</p>
+</section>
+
+<section class="tool-panel">
+
+<label class="drop-zone" id="dropZone" for="imageFile">
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+<strong>Choose an image</strong> or drop it here
+<span class="drop-hint">JPG, PNG, WebP, GIF or BMP</span>
+</label>
+
+<p class="tool-status" id="status" role="status" aria-live="polite">No image selected yet.</p>
+
+<div class="tool-workspace" id="workspace" hidden>
+
+<div class="editor-col">
+<div class="canvas-frame">
+<canvas id="editCanvas" width="1200" height="627" aria-label="Preview. Drag to reposition the image."></canvas>
+</div>
+<p class="canvas-help">Drag and zoom to choose what stays in frame. Or show the whole image on a blurred or solid background.</p>
+
+<div class="source-facts">
+<span>Original: <b id="srcDims">–</b></span>
+<span><b id="srcBytes">–</b></span>
+<span id="srcName" class="file-name"></span>
+</div>
+</div>
+
+<div class="controls-col">
+
+<fieldset class="control-group">
+<legend>Framing</legend>
+<label class="choice"><input type="radio" name="mode" value="fill" checked> Fill the frame (crop edges)</label>
+<label class="choice"><input type="radio" name="mode" value="blur"> Show whole image, blurred background</label>
+<label class="choice"><input type="radio" name="mode" value="color"> Show whole image, solid background
+<input type="color" id="bgColor" value="#000000" aria-label="Background color"></label>
+</fieldset>
+
+<div class="control-group" id="zoomGroup">
+<label for="zoom">Zoom <span id="zoomValue">100%</span></label>
+<input type="range" id="zoom" min="100" max="300" value="100" step="1">
+<button type="button" class="link-btn" id="resetBtn">Reset position</button>
+</div>
+
+<fieldset class="control-group">
+<legend>Size</legend>
+<label class="choice"><input type="radio" name="size" value="1200x627" checked> <span class="nw">1200 × 627</span> <small>(standard post and link size)</small></label>
+<label class="choice"><input type="radio" name="size" value="2400x1254"> <span class="nw">2400 × 1254</span> <small>(extra sharp)</small></label>
+</fieldset>
+
+<fieldset class="control-group">
+<legend>File type</legend>
+<label class="choice"><input type="radio" name="format" value="jpeg" checked> JPG <small>(photos, smaller file)</small></label>
+<label class="choice"><input type="radio" name="format" value="png"> PNG <small>(sharp text and graphics)</small></label>
+</fieldset>
+
+<p class="tool-warning" id="warning" hidden></p>
+
+<button type="button" class="primary-btn" id="downloadBtn" disabled>Download LinkedIn image</button>
+<p class="result-facts" id="result" aria-live="polite"></p>
+
+</div>
+</div>
+
+<div class="feed-preview" id="feedPreview" hidden>
+<h2>How it looks on LinkedIn</h2>
+<p class="tools-intro">Approximate sizes in the LinkedIn feed.</p>
+<div class="feed-row">
+<figure class="feed-card">
+<div class="feed-thumb" style="width:360px"><canvas class="mini" width="360" height="188" data-crop="0,0,1,1"></canvas></div>
+<figcaption><b>Feed on desktop</b><span>Full width of the post</span></figcaption>
+</figure>
+<figure class="feed-card">
+<div class="feed-thumb" style="width:240px"><canvas class="mini" width="240" height="125" data-crop="0,0,1,1"></canvas></div>
+<figcaption><b>Feed on phone</b><span>Smaller</span></figcaption>
+</figure>
+</div>
+</div>
+
+</section>
+
+<section class="info-home">
+
+<h2>LinkedIn post image size</h2>
+<p>
+<b>1200 × 627 pixels</b> (about 1.91:1) is the standard size for LinkedIn post images and
+link previews, so the whole image shows in the feed without cropping. Square 1080 × 1080
+images also work, but take more space and are cropped in link previews.
+</p>
+
+<h2>Is my image uploaded?</h2>
+<p>
+No. The image is read, resized and saved by your own browser.
+FileToWhere does not receive a copy of it.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<strong>FileToWhere</strong>
+— Prepare files for where they need to go.
+<p>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/contact">Contact</a>
+</p>
+</footer>
+
+<script src="/js/youtube-thumbnail.js"></script>
+</body>
+</html>
