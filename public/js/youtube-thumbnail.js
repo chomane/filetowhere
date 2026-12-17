@@ -232,6 +232,28 @@
       ctx.font = `700 ${Math.round(W / 55)}px system-ui, sans-serif`;
       ctx.textBaseline = "bottom";
       ctx.fillText("Safe area: visible on all devices", sx + 6, sy - 6);
+    } else if (GUIDE === "grid34") {
+      // Profile grid shows a centred 3:4 crop of the 4:5 post.
+      const gw = H * 3 / 4, gx = (W - gw) / 2;
+      ctx.fillStyle = "rgba(10,14,25,0.35)";
+      ctx.fillRect(0, 0, gx, H);
+      ctx.fillRect(gx + gw, 0, W - gx - gw, H);
+      ctx.strokeStyle = "#ffd84a";
+      ctx.lineWidth = Math.max(2, W / 300);
+      ctx.setLineDash([W / 50, W / 80]);
+      ctx.strokeRect(gx, 1, gw, H - 2);
+      ctx.setLineDash([]);
+    } else if (GUIDE === "story") {
+      // Instagram covers ~250 px at the top and ~340 px at the bottom of 1920.
+      const top = H * 250 / 1920, bottom = H * 340 / 1920;
+      ctx.fillStyle = "rgba(10,14,25,0.45)";
+      ctx.fillRect(0, 0, W, top);
+      ctx.fillRect(0, H - bottom, W, bottom);
+      ctx.fillStyle = "#ffd84a";
+      ctx.font = `700 ${Math.round(W / 26)}px system-ui, sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.fillText("Name and progress bar", 12, top / 2);
+      ctx.fillText("Reply box", 12, H - bottom / 2);
     }
     ctx.restore();
   }

@@ -583,3 +583,13 @@ footer a {
 .feed-thumb {
   max-width: 100%;
 }
+
+.canvas-frame.is-portrait {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.canvas-frame.is-tall {
+  max-width: 320px;
+  margin: 0 auto;
+}
