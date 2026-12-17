@@ -3,9 +3,15 @@
 (() => {
   "use strict";
 
-  const MIN_WIDTH = 640;               // YouTube minimum width for video thumbnails
-  const MAX_BYTES = 50 * 1024 * 1024;  // YouTube desktop upload limit
-  const EDIT_W = 1280, EDIT_H = 720;   // on-screen editing canvas (16:9)
+  /* Per-page settings come from <body data-*>; defaults are the video thumbnail. */
+  const cfg = document.body.dataset;
+  const MIN_WIDTH = Number(cfg.minWidth || 640);            // smallest useful source width
+  const MAX_BYTES = Number(cfg.maxMb || 50) * 1024 * 1024;  // destination upload limit
+  const SLUG = cfg.slug || "youtube-thumbnail";
+  const DEST = cfg.dest || "YouTube";
+  const LIMIT_LABEL = (cfg.maxMb || 50) + " MB";
+  const GUIDE = cfg.guide || "";
+  const DONE_HINT = cfg.doneHint || "Ready to upload in YouTube Studio under Thumbnail → Upload file.";
 
   const $ = (id) => document.getElementById(id);
   const fileInput = $("imageFile");
@@ -22,6 +28,9 @@
   const downloadBtn = $("downloadBtn");
   const resultEl = $("result");
   const minis = Array.from(document.querySelectorAll("canvas.mini"));
+  const EDIT_W = editCanvas.width, EDIT_H = editCanvas.height;
+  const SIZES = Array.from(document.querySelectorAll('input[name="size"]'))
+    .map((el) => el.value.split("x").map(Number));
 
   const state = {
     image: null,
@@ -31,7 +40,7 @@
     panX: 0,   // -1..1, share of the available slack on each axis
     panY: 0,
     color: "#000000",
-    size: [3840, 2160],
+    size: (document.querySelector('input[name="size"]:checked') || { value: "3840x2160" }).value.split("x").map(Number),
     format: "jpeg",
   };
 
@@ -187,16 +196,67 @@
       el.addEventListener("change", () => { text.vpos = selected("vpos"); redraw(); }));
   }
 
+  /* Guides drawn on the editor only, never in the downloaded file. */
+  const BANNER_SAFE = [1546 / 2560, 423 / 1440]; // text-and-logo area that shows on every device
+
+  function drawGuide(ctx, W, H) {
+    ctx.save();
+    if (GUIDE === "circle") {
+      ctx.fillStyle = "rgba(10,14,25,0.55)";
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(W / 2, H / 2, Math.min(W, H) / 2, 0, Math.PI * 2, true);
+      ctx.fill("evenodd");
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = Math.max(2, W / 300);
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, Math.min(W, H) / 2 - ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (GUIDE === "banner") {
+      const sw = W * BANNER_SAFE[0], sh = H * BANNER_SAFE[1];
+      const sx = (W - sw) / 2, sy = (H - sh) / 2;
+      // Outside the desktop strip: only TVs show it.
+      ctx.fillStyle = "rgba(10,14,25,0.55)";
+      ctx.fillRect(0, 0, W, sy);
+      ctx.fillRect(0, sy + sh, W, H - sy - sh);
+      // Desktop-only sides of the strip.
+      ctx.fillStyle = "rgba(10,14,25,0.25)";
+      ctx.fillRect(0, sy, sx, sh);
+      ctx.fillRect(sx + sw, sy, W - sx - sw, sh);
+      ctx.strokeStyle = "#ffd84a";
+      ctx.lineWidth = Math.max(2, W / 400);
+      ctx.setLineDash([W / 80, W / 120]);
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#ffd84a";
+      ctx.font = `700 ${Math.round(W / 55)}px system-ui, sans-serif`;
+      ctx.textBaseline = "bottom";
+      ctx.fillText("Safe area: visible on all devices", sx + 6, sy - 6);
+    }
+    ctx.restore();
+  }
+
+  /* A mini preview can show only part of the image: data-crop="x,y,w,h" as fractions. */
+  function renderMini(c) {
+    const ctx = c.getContext("2d");
+    if (!c.dataset.crop) { render(ctx, c.width, c.height); return; }
+    const [cx, cy, cw, ch] = c.dataset.crop.split(",").map(Number);
+    const fw = Math.round(c.width / cw), fh = Math.round(c.height / ch);
+    const off = document.createElement("canvas");
+    off.width = fw; off.height = fh;
+    render(off.getContext("2d"), fw, fh);
+    ctx.drawImage(off, cx * fw, cy * fh, cw * fw, ch * fh, 0, 0, c.width, c.height);
+  }
+
   function updateWarning() {
     const [W, H] = state.size;
     const g = layout(W, H);
     const msgs = [];
     const iw = state.image.naturalWidth || state.image.width;
     if (iw < MIN_WIDTH) {
-      msgs.push(`Your image is only ${iw} px wide. YouTube needs at least ${MIN_WIDTH} px, so it will be enlarged and may look blurry. A larger photo will look better.`);
+      msgs.push(`Your image is only ${iw} px wide, under the ${MIN_WIDTH} px this needs, so it will be enlarged and may look blurry. A larger photo will look better.`);
     } else if (g.scale > 1.05) {
-      const sizes = [[3840, 2160], [1920, 1080], [1280, 720]];
-      const better = sizes.find(([w, h]) => layout(w, h).scale <= 1.05);
+      const better = SIZES.find(([w, h]) => layout(w, h).scale <= 1.05);
       msgs.push(`At ${W} × ${H} your image is enlarged ${g.scale.toFixed(1)}×, so it may look soft.` +
         (better && better[0] !== W ? ` ${better[0]} × ${better[1]} keeps it sharp.` : ""));
     }
@@ -207,7 +267,8 @@
   function redraw() {
     if (!state.image) return;
     render(editCtx, EDIT_W, EDIT_H);
-    for (const c of minis) render(c.getContext("2d"), c.width, c.height);
+    drawGuide(editCtx, EDIT_W, EDIT_H);
+    for (const c of minis) renderMini(c);
     const g = layout(EDIT_W, EDIT_H);
     editCanvas.classList.toggle("draggable", g.slackX > 0 || g.slackY > 0);
     zoomValue.textContent = Math.round(state.zoom * 100) + "%";
@@ -316,26 +377,31 @@
   });
 
   /* Export */
-  function exportBlob(W, H, format) {
+  function exportBlob(W, H, format, quality = 0.92) {
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     render(c.getContext("2d"), W, H);
     const type = format === "png" ? "image/png" : "image/jpeg";
-    return new Promise((resolve) => c.toBlob(resolve, type, format === "png" ? undefined : 0.92));
+    return new Promise((resolve) => c.toBlob(resolve, type, format === "png" ? undefined : quality));
   }
 
   downloadBtn.addEventListener("click", async () => {
     if (!state.image) return;
     const [W, H] = state.size;
     downloadBtn.disabled = true;
-    resultEl.textContent = "Preparing your thumbnail…";
+    resultEl.textContent = "Preparing your file…";
     let format = state.format;
     let blob = await exportBlob(W, H, format);
     let note = "";
     if (blob && blob.size > MAX_BYTES && format === "png") {
       format = "jpeg";
       blob = await exportBlob(W, H, format);
-      note = " The PNG was over YouTube's 50 MB limit, so a JPG was made instead.";
+      note = ` The PNG was over ${DEST}'s ${LIMIT_LABEL} limit, so a JPG was made instead.`;
+    }
+    // Step JPG quality down until the file fits the destination limit.
+    for (let q = 0.85; blob && blob.size > MAX_BYTES && format === "jpeg" && q >= 0.5; q -= 0.07) {
+      blob = await exportBlob(W, H, format, q);
+      note = ` Quality was lowered to ${Math.round(q * 100)}% to stay under ${DEST}'s ${LIMIT_LABEL} limit.`;
     }
     downloadBtn.disabled = false;
     if (!blob) {
@@ -343,7 +409,7 @@
       return;
     }
     const ext = format === "png" ? "png" : "jpg";
-    const filename = `${state.name}-youtube-thumbnail-${W}x${H}.${ext}`;
+    const filename = `${state.name}-${SLUG}-${W}x${H}.${ext}`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -353,6 +419,6 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     resultEl.textContent = `Downloaded ${filename}: ${W} × ${H} px, ${ext.toUpperCase()}, ${formatBytes(blob.size)}.` +
-      ` Ready to upload in YouTube Studio under Thumbnail → Upload file.${note}`;
+      ` ${DONE_HINT}${note}`;
   });
 })();
