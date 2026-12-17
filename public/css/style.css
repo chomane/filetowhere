@@ -660,3 +660,11 @@ footer a {
 .related-tools h2 {
   margin-bottom: 18px;
 }
+
+.kb-input {
+  width: 90px;
+  padding: 4px 8px;
+  border: 1px solid #c9d2e6;
+  border-radius: 6px;
+  font: inherit;
+}
