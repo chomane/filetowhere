@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Resize Image for YouTube Thumbnail (16:9, up to 3840×2160) — FileToWhere</title>
+
+<meta name="description"
+content="Resize and crop any photo into a 16:9 YouTube thumbnail. Preview it in the feed, then download a JPG or PNG at 3840×2160, 1920×1080 or 1280×720. Free, in your browser.">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://filetowhere.com/resize-image-for-youtube">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+
+<header>
+<a href="/" class="logo">FileTo<span>Where?</span></a>
+<nav>
+<a href="/#youtube-tools">YouTube Tools</a>
+<a href="/privacy">Privacy</a>
+</nav>
+</header>
+
+<main class="tool-page">
+
+<section class="tool-page-header">
+<div class="hero-badge">Destination: YouTube video thumbnail</div>
+<h1>Resize for YouTube Thumbnail</h1>
+<p>
+Choose a photo, frame it in 16:9, check how it looks in the YouTube feed,
+and download a thumbnail that is ready to upload. Your image never leaves your browser.
+</p>
+</section>
+
+<section class="tool-panel">
+
+<label class="drop-zone" id="dropZone" for="imageFile">
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+<strong>Choose an image</strong> or drop it here
+<span class="drop-hint">JPG, PNG, WebP, GIF or BMP</span>
+</label>
+
+<p class="tool-status" id="status" role="status" aria-live="polite">No image selected yet.</p>
+
+<div class="tool-workspace" id="workspace" hidden>
+
+<div class="editor-col">
+<div class="canvas-frame">
+<canvas id="editCanvas" width="1280" height="720" aria-label="Thumbnail preview. Drag to reposition the image."></canvas>
+<span class="timestamp-badge" aria-hidden="true">12:34</span>
+</div>
+<p class="canvas-help" id="canvasHelp">Drag the image to choose what stays in frame. The dark corner badge shows where YouTube puts the video length.</p>
+
+<div class="source-facts">
+<span>Original: <b id="srcDims">–</b></span>
+<span><b id="srcBytes">–</b></span>
+<span id="srcName" class="file-name"></span>
+</div>
+</div>
+
+<div class="controls-col">
+
+<fieldset class="control-group">
+<legend>Framing</legend>
+<label class="choice"><input type="radio" name="mode" value="fill" checked> Fill the frame (crop edges)</label>
+<label class="choice"><input type="radio" name="mode" value="blur"> Show whole image, blurred background</label>
+<label class="choice"><input type="radio" name="mode" value="color"> Show whole image, solid background
+<input type="color" id="bgColor" value="#000000" aria-label="Background color"></label>
+</fieldset>
+
+<div class="control-group" id="zoomGroup">
+<label for="zoom">Zoom <span id="zoomValue">100%</span></label>
+<input type="range" id="zoom" min="100" max="300" value="100" step="1">
+<button type="button" class="link-btn" id="resetBtn">Reset position</button>
+</div>
+
+<fieldset class="control-group">
+<legend>Size</legend>
+<label class="choice"><input type="radio" name="size" value="3840x2160" checked> <span class="nw">3840 × 2160</span> <small>(4K, YouTube's current recommendation)</small></label>
+<label class="choice"><input type="radio" name="size" value="1920x1080"> <span class="nw">1920 × 1080</span> <small>(Full HD)</small></label>
+<label class="choice"><input type="radio" name="size" value="1280x720"> <span class="nw">1280 × 720</span> <small>(classic size, smallest file)</small></label>
+</fieldset>
+
+<fieldset class="control-group">
+<legend>File type</legend>
+<label class="choice"><input type="radio" name="format" value="jpeg" checked> JPG <small>(photos, smaller file)</small></label>
+<label class="choice"><input type="radio" name="format" value="png"> PNG <small>(sharp text and graphics)</small></label>
+</fieldset>
+
+<p class="tool-warning" id="warning" hidden></p>
+
+<button type="button" class="primary-btn" id="downloadBtn" disabled>Download thumbnail</button>
+<p class="result-facts" id="result" aria-live="polite"></p>
+
+</div>
+</div>
+
+<div class="feed-preview" id="feedPreview" hidden>
+<h2>How it looks on YouTube</h2>
+<p class="tools-intro">Approximate sizes. Check that faces and text still read at the smallest size.</p>
+<div class="feed-row">
+<figure class="feed-card feed-home">
+<div class="feed-thumb"><canvas class="mini" width="360" height="203"></canvas><span class="timestamp-badge small">12:34</span></div>
+<figcaption><b>Home feed</b><span>Your video title goes here</span></figcaption>
+</figure>
+<figure class="feed-card feed-side">
+<div class="feed-thumb"><canvas class="mini" width="168" height="94"></canvas><span class="timestamp-badge small">12:34</span></div>
+<figcaption><b>Suggested videos</b><span>Sidebar on desktop</span></figcaption>
+</figure>
+<figure class="feed-card feed-tiny">
+<div class="feed-thumb"><canvas class="mini" width="120" height="68"></canvas></div>
+<figcaption><b>Search on mobile</b><span>The smallest common size</span></figcaption>
+</figure>
+</div>
+</div>
+
+</section>
+
+<section class="info-home">
+
+<h2>YouTube thumbnail size</h2>
+<p>
+YouTube's help page recommends custom video thumbnails at
+<b>3840 × 2160 pixels</b> in a <b>16:9</b> aspect ratio, at least <b>640 pixels</b> wide,
+as JPG or PNG, under <b>50 MB</b> when uploaded from a computer.
+Many guides still quote 1280 × 720 and 2 MB, and that size is also accepted.
+Source: <a href="https://support.google.com/youtube/answer/72431" rel="noopener">YouTube Help, Add custom thumbnails</a> (checked December 2026).
+</p>
+
+<h2>Which size should I choose?</h2>
+<p>
+Choose 3840 × 2160 when your photo is large and sharp. If your photo is smaller,
+1920 × 1080 or 1280 × 720 avoids stretching it. The tool warns you when the
+image would be enlarged.
+</p>
+
+<h2>Shorts thumbnails</h2>
+<p>
+Shorts use a vertical 9:16 thumbnail, so this 16:9 tool is for regular videos.
+</p>
+
+<h2>Is my image uploaded?</h2>
+<p>
+No. The image is read, resized and saved by your own browser.
+FileToWhere does not receive a copy of it.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+<strong>FileToWhere</strong>
+— Prepare files for where they need to go.
+<p>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/contact">Contact</a>
+</p>
+</footer>
+
+<script src="/js/youtube-thumbnail.js"></script>
+</body>
+</html>

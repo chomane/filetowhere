@@ -1,0 +1,269 @@
+/* FileToWhere: Resize for YouTube Thumbnail.
+   Everything runs in the browser. The image is never uploaded. */
+(() => {
+  "use strict";
+
+  const MIN_WIDTH = 640;               // YouTube minimum width for video thumbnails
+  const MAX_BYTES = 50 * 1024 * 1024;  // YouTube desktop upload limit
+  const EDIT_W = 1280, EDIT_H = 720;   // on-screen editing canvas (16:9)
+
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("imageFile");
+  const dropZone = $("dropZone");
+  const statusEl = $("status");
+  const workspace = $("workspace");
+  const feedPreview = $("feedPreview");
+  const editCanvas = $("editCanvas");
+  const editCtx = editCanvas.getContext("2d");
+  const zoomInput = $("zoom");
+  const zoomValue = $("zoomValue");
+  const bgColor = $("bgColor");
+  const warningEl = $("warning");
+  const downloadBtn = $("downloadBtn");
+  const resultEl = $("result");
+  const minis = Array.from(document.querySelectorAll("canvas.mini"));
+
+  const state = {
+    image: null,
+    name: "image",
+    mode: "fill",
+    zoom: 1,
+    panX: 0,   // -1..1, share of the available slack on each axis
+    panY: 0,
+    color: "#000000",
+    size: [3840, 2160],
+    format: "jpeg",
+  };
+
+  let blurSource = null; // tiny pre-blurred copy used for the blurred background
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+  }
+
+  function selected(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  }
+
+  /* Geometry of the main image inside a W×H frame. */
+  function layout(W, H) {
+    const img = state.image;
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const base = state.mode === "fill"
+      ? Math.max(W / iw, H / ih)
+      : Math.min(W / iw, H / ih);
+    const scale = base * state.zoom;
+    const w = iw * scale, h = ih * scale;
+    const slackX = Math.max(0, (w - W) / 2);
+    const slackY = Math.max(0, (h - H) / 2);
+    const x = (W - w) / 2 + state.panX * slackX;
+    const y = (H - h) / 2 + state.panY * slackY;
+    return { x, y, w, h, scale, slackX, slackY };
+  }
+
+  function makeBlurSource() {
+    // Shrinking to a tiny size and scaling back up gives a smooth blur
+    // that works in every browser, including ones without ctx.filter.
+    const img = state.image;
+    const c = document.createElement("canvas");
+    c.width = 48; c.height = 27;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const s = Math.max(c.width / iw, c.height / ih);
+    cx.drawImage(img, (c.width - iw * s) / 2, (c.height - ih * s) / 2, iw * s, ih * s);
+    blurSource = c;
+  }
+
+  function render(ctx, W, H) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    if (state.mode === "blur" && blurSource) {
+      ctx.drawImage(blurSource, -W * 0.05, -H * 0.05, W * 1.1, H * 1.1);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = state.mode === "color" ? state.color : "#000000";
+      ctx.fillRect(0, 0, W, H);
+    }
+    const g = layout(W, H);
+    ctx.drawImage(state.image, g.x, g.y, g.w, g.h);
+    ctx.restore();
+  }
+
+  function updateWarning() {
+    const [W, H] = state.size;
+    const g = layout(W, H);
+    const msgs = [];
+    const iw = state.image.naturalWidth || state.image.width;
+    if (iw < MIN_WIDTH) {
+      msgs.push(`Your image is only ${iw} px wide. YouTube needs at least ${MIN_WIDTH} px, so it will be enlarged and may look blurry. A larger photo will look better.`);
+    } else if (g.scale > 1.05) {
+      const sizes = [[3840, 2160], [1920, 1080], [1280, 720]];
+      const better = sizes.find(([w, h]) => layout(w, h).scale <= 1.05);
+      msgs.push(`At ${W} × ${H} your image is enlarged ${g.scale.toFixed(1)}×, so it may look soft.` +
+        (better && better[0] !== W ? ` ${better[0]} × ${better[1]} keeps it sharp.` : ""));
+    }
+    warningEl.hidden = msgs.length === 0;
+    warningEl.textContent = msgs.join(" ");
+  }
+
+  function redraw() {
+    if (!state.image) return;
+    render(editCtx, EDIT_W, EDIT_H);
+    for (const c of minis) render(c.getContext("2d"), c.width, c.height);
+    const g = layout(EDIT_W, EDIT_H);
+    editCanvas.classList.toggle("draggable", g.slackX > 0 || g.slackY > 0);
+    zoomValue.textContent = Math.round(state.zoom * 100) + "%";
+    updateWarning();
+    resultEl.textContent = "";
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (file.type && !file.type.startsWith("image/")) {
+      statusEl.textContent = "That file is not an image. Please choose a JPG, PNG, WebP, GIF or BMP.";
+      return;
+    }
+    statusEl.textContent = "Reading your image…";
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      state.image = img;
+      state.name = (file.name || "image").replace(/\.[^.]+$/, "")
+        .replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 60) || "image";
+      state.zoom = 1; state.panX = 0; state.panY = 0;
+      zoomInput.value = 100;
+      makeBlurSource();
+      $("srcDims").textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+      $("srcBytes").textContent = formatBytes(file.size);
+      $("srcName").textContent = file.name || "";
+      workspace.hidden = false;
+      feedPreview.hidden = false;
+      downloadBtn.disabled = false;
+      statusEl.textContent = "Image loaded. Adjust the framing, then download.";
+      redraw();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      statusEl.textContent = /heic|heif/i.test(file.name + file.type)
+        ? "This browser can't open HEIC photos. Save or convert the photo as JPG first, then try again."
+        : "We couldn't read that image. Try saving it as JPG or PNG and choose it again.";
+    };
+    img.src = url;
+  }
+
+  /* File selection and drag-and-drop */
+  fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
+  ["dragenter", "dragover"].forEach((t) => dropZone.addEventListener(t, (e) => {
+    e.preventDefault(); dropZone.classList.add("dragging");
+  }));
+  ["dragleave", "drop"].forEach((t) => dropZone.addEventListener(t, (e) => {
+    e.preventDefault(); dropZone.classList.remove("dragging");
+  }));
+  dropZone.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  /* Controls */
+  document.querySelectorAll('input[name="mode"]').forEach((el) =>
+    el.addEventListener("change", () => { state.mode = selected("mode"); redraw(); }));
+  document.querySelectorAll('input[name="size"]').forEach((el) =>
+    el.addEventListener("change", () => { state.size = selected("size").split("x").map(Number); redraw(); }));
+  document.querySelectorAll('input[name="format"]').forEach((el) =>
+    el.addEventListener("change", () => { state.format = selected("format"); redraw(); }));
+  bgColor.addEventListener("input", () => {
+    state.color = bgColor.value;
+    const r = document.querySelector('input[name="mode"][value="color"]');
+    r.checked = true; state.mode = "color";
+    redraw();
+  });
+  zoomInput.addEventListener("input", () => { state.zoom = Number(zoomInput.value) / 100; redraw(); });
+  $("resetBtn").addEventListener("click", () => {
+    state.zoom = 1; state.panX = 0; state.panY = 0; zoomInput.value = 100; redraw();
+  });
+
+  /* Drag to reposition (mouse, touch and pen) */
+  let drag = null;
+  editCanvas.addEventListener("pointerdown", (e) => {
+    if (!state.image) return;
+    drag = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
+    editCanvas.setPointerCapture(e.pointerId);
+  });
+  editCanvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const rect = editCanvas.getBoundingClientRect();
+    const k = EDIT_W / rect.width;
+    const g = layout(EDIT_W, EDIT_H);
+    if (g.slackX > 0) state.panX = Math.max(-1, Math.min(1, drag.panX + (e.clientX - drag.x) * k / g.slackX));
+    if (g.slackY > 0) state.panY = Math.max(-1, Math.min(1, drag.panY + (e.clientY - drag.y) * k / g.slackY));
+    redraw();
+  });
+  const endDrag = () => { drag = null; };
+  editCanvas.addEventListener("pointerup", endDrag);
+  editCanvas.addEventListener("pointercancel", endDrag);
+
+  /* Keyboard: arrow keys move the image */
+  editCanvas.tabIndex = 0;
+  editCanvas.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 0.2 : 0.05;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const m = moves[e.key];
+    if (!m || !state.image) return;
+    e.preventDefault();
+    state.panX = Math.max(-1, Math.min(1, state.panX + m[0]));
+    state.panY = Math.max(-1, Math.min(1, state.panY + m[1]));
+    redraw();
+  });
+
+  /* Export */
+  function exportBlob(W, H, format) {
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    render(c.getContext("2d"), W, H);
+    const type = format === "png" ? "image/png" : "image/jpeg";
+    return new Promise((resolve) => c.toBlob(resolve, type, format === "png" ? undefined : 0.92));
+  }
+
+  downloadBtn.addEventListener("click", async () => {
+    if (!state.image) return;
+    const [W, H] = state.size;
+    downloadBtn.disabled = true;
+    resultEl.textContent = "Preparing your thumbnail…";
+    let format = state.format;
+    let blob = await exportBlob(W, H, format);
+    let note = "";
+    if (blob && blob.size > MAX_BYTES && format === "png") {
+      format = "jpeg";
+      blob = await exportBlob(W, H, format);
+      note = " The PNG was over YouTube's 50 MB limit, so a JPG was made instead.";
+    }
+    downloadBtn.disabled = false;
+    if (!blob) {
+      resultEl.textContent = "Your browser couldn't create the file. Try the 1920 × 1080 size.";
+      return;
+    }
+    const ext = format === "png" ? "png" : "jpg";
+    const filename = `${state.name}-youtube-thumbnail-${W}x${H}.${ext}`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    resultEl.textContent = `Downloaded ${filename}: ${W} × ${H} px, ${ext.toUpperCase()}, ${formatBytes(blob.size)}.` +
+      ` Ready to upload in YouTube Studio under Thumbnail → Upload file.${note}`;
+  });
+})();
