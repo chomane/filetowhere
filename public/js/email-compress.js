@@ -8,6 +8,7 @@
   const compressBtn = $("compressBtn"), zipBtn = $("zipBtn"), summary = $("summary");
   const MAX_FILES = 100;
   const HEADROOM = 0.75; // email encoding adds about a third
+  const KEEPABLE = { "image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp" };
   let items = []; // {file, out: Blob|null, name, row}
 
   const fmt = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
@@ -103,10 +104,17 @@
       it.row.querySelector(".after").textContent = "…";
       try {
         const src = await decode(it.file);
-        const r = await compress(src, maxEdge, budget);
+        let r = await compress(src, maxEdge, budget);
+        const srcW = src.width, srcH = src.height;
         if (src.close) src.close();
-        let name = `${baseName(it.file.name)}-email.jpg`, n = 2;
-        while (used.has(name.toLowerCase())) name = `${baseName(it.file.name)}-email-${n++}.jpg`;
+        // Never make a photo bigger: keep an original that already fits.
+        let ext = "jpg";
+        if (KEEPABLE[it.file.type] && it.file.size <= budget && it.file.size <= r.blob.size) {
+          r = { blob: it.file, w: srcW, h: srcH };
+          ext = KEEPABLE[it.file.type];
+        }
+        let name = `${baseName(it.file.name)}-email.${ext}`, n = 2;
+        while (used.has(name.toLowerCase())) name = `${baseName(it.file.name)}-email-${n++}.${ext}`;
         used.add(name.toLowerCase());
         it.out = r.blob; it.name = name;
         total += r.blob.size;
