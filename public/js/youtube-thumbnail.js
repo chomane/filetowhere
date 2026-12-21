@@ -270,6 +270,42 @@
       ctx.font = `700 ${Math.round(W / 70)}px system-ui, sans-serif`;
       ctx.textBaseline = "bottom";
       ctx.fillText("Profile photo", cx + r + 8, H - 8);
+    } else if (GUIDE === "header") {
+      // Generic cover/header guide. data-side-crop: fraction of width phones keep (centred).
+      // data-avatar: "cx,cy,r" of the profile picture, cx and r as fractions of W, cy of H.
+      const keep = Number(cfg.sideCrop || 0);
+      if (keep > 0 && keep < 1) {
+        const side = (W * (1 - keep)) / 2;
+        ctx.fillStyle = "rgba(10,14,25,0.3)";
+        ctx.fillRect(0, 0, side, H);
+        ctx.fillRect(W - side, 0, side, H);
+        ctx.strokeStyle = "#ffd84a";
+        ctx.lineWidth = Math.max(2, W / 500);
+        ctx.setLineDash([W / 100, W / 150]);
+        ctx.strokeRect(side, 1, W - 2 * side, H - 2);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd84a";
+        ctx.font = `700 ${Math.round(W / 60)}px system-ui, sans-serif`;
+        ctx.textBaseline = "top";
+        ctx.fillText("Phones show this part", side + 8, 8);
+      }
+      if (cfg.avatar) {
+        const [ax, ay, ar] = cfg.avatar.split(",").map(Number);
+        const cx = ax * W, cy = ay * H, r = ar * W;
+        ctx.fillStyle = "rgba(10,14,25,0.5)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffd84a";
+        ctx.lineWidth = Math.max(2, W / 500);
+        ctx.setLineDash([W / 120, W / 180]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#ffd84a";
+        ctx.font = `700 ${Math.round(W / 60)}px system-ui, sans-serif`;
+        ctx.textBaseline = "bottom";
+        ctx.fillText("Profile picture (approx.)", cx + r + 8, H - 8);
+      }
     }
     ctx.restore();
   }

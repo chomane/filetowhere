@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Resize Image for Pinterest Pin (1000×1500, 2:3) — FileToWhere</title>
+
+<meta name="description"
+content="Resize any image to a 2:3 Pinterest Pin at 1000×1500, the shape Pinterest recommends, without stretching. Free, private, in your browser.">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://filetowhere.com/resize-image-for-pinterest-pin">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FileToWhere">
+<meta property="og:title" content="Resize Image for Pinterest Pin (1000×1500, 2:3) — FileToWhere">
+<meta property="og:description" content="Resize any image to a 2:3 Pinterest Pin at 1000×1500, the shape Pinterest recommends, without stretching. Free, private, in your browser.">
+<meta property="og:url" content="https://filetowhere.com/resize-image-for-pinterest-pin">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Resize Image for Pinterest Pin (1000×1500, 2:3)", "url": "https://filetowhere.com/resize-image-for-pinterest-pin", "description": "Resize any image to a 2:3 Pinterest Pin at 1000×1500, the shape Pinterest recommends, without stretching. Free, private, in your browser.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in your web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "FileToWhere", "url": "https://filetowhere.com/"}}</script>
+</head>
+
+<body data-dest="Pinterest" data-slug="pinterest-pin" data-max-mb="20" data-min-width="600" data-guide="" data-done-hint="Create a Pin on Pinterest and upload it.">
+
+
+<header>
+<a href="/" class="logo">FileTo<span>Where?</span></a>
+<nav>
+<a href="/#youtube-tools">YouTube Tools</a>
+<a href="/#instagram-tools">Instagram Tools</a>
+<a href="/#linkedin-tools">LinkedIn Tools</a>
+<a href="/#email-tools">Email Tools</a>
+<a href="/privacy">Privacy</a>
+</nav>
+</header>
+
+<main class="tool-page">
+
+<section class="tool-page-header">
+<div class="hero-badge">Destination: Pinterest Pin</div>
+<h1>Resize Image for Pinterest Pin</h1>
+<p>
+Tall 2:3 Pins stand out in the Pinterest feed. Frame your image in 2:3,
+check it at feed size, and download it ready to pin. Your image never leaves your browser.
+</p>
+</section>
+
+<section class="tool-panel">
+
+<label class="drop-zone" id="dropZone" for="imageFile">
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+<strong>Choose an image</strong> or drop it here
+<span class="drop-hint">JPG, PNG, WebP, GIF or BMP</span>
+</label>
+
+<p class="tool-status" id="status" role="status" aria-live="polite">No image selected yet.</p>
+
+<div class="tool-workspace" id="workspace" hidden>
+
+<div class="editor-col">
+<div class="canvas-frame is-portrait">
+<canvas id="editCanvas" width="800" height="1200" aria-label="Preview. Drag to reposition the image."></canvas>
+</div>
+<p class="canvas-help">Drag and zoom to choose what stays in the Pin. Or show the whole image on a blurred or solid background.</p>
+
+<div class="source-facts">
+<span>Original: <b id="srcDims">–</b></span>
+<span><b id="srcBytes">–</b></span>
+<span id="srcName" class="file-name"></span>
+</div>
+</div>
+
+<div class="controls-col">
+
+<fieldset class="control-group">
+<legend>Framing</legend>
+<label class="choice"><input type="radio" name="mode" value="fill" checked> Fill the frame (crop edges)</label>
+<label class="choice"><input type="radio" name="mode" value="blur"> Show whole image, blurred background</label>
+<label class="choice"><input type="radio" name="mode" value="color"> Show whole image, solid background
+<input type="color" id="bgColor" value="#000000" aria-label="Background color"></label>
+</fieldset>
+
+<div class="control-group" id="zoomGroup">
+<label for="zoom">Zoom <span id="zoomValue">100%</span></label>
+<input type="range" id="zoom" min="100" max="300" value="100" step="1">
+<button type="button" class="link-btn" id="resetBtn">Reset position</button>
+</div>
+
+<fieldset class="control-group">
+<legend>Size</legend>
+<label class="choice"><input type="radio" name="size" value="1000x1500" checked> <span class="nw">1000 × 1500</span> <small>(Pinterest's recommended size)</small></label>
+<label class="choice"><input type="radio" name="size" value="1500x2250"> <span class="nw">1500 × 2250</span> <small>(extra sharp)</small></label>
+</fieldset>
+
+<fieldset class="control-group">
+<legend>File type</legend>
+<label class="choice"><input type="radio" name="format" value="jpeg" checked> JPG <small>(photos, smaller file)</small></label>
+<label class="choice"><input type="radio" name="format" value="png"> PNG <small>(sharp text and graphics)</small></label>
+</fieldset>
+
+<p class="tool-warning" id="warning" hidden></p>
+
+<button type="button" class="primary-btn" id="downloadBtn" disabled>Download Pin</button>
+<p class="result-facts" id="result" aria-live="polite"></p>
+
+</div>
+</div>
+
+<div class="feed-preview" id="feedPreview" hidden>
+<h2>How it looks on Pinterest</h2>
+<p class="tools-intro">Approximate size in the feed.</p>
+<div class="feed-row">
+<figure class="feed-card">
+<div class="feed-thumb" style="width:236px"><canvas class="mini" width="236" height="354" data-crop="0,0,1,1"></canvas></div>
+<figcaption><b>Feed</b><span>2:3 Pin</span></figcaption>
+</figure>
+</div>
+</div>
+
+</section>
+
+<section class="info-home">
+
+<h2>Pinterest Pin size</h2>
+<p>
+Pinterest recommends a <b>2:3</b> image, such as <b>1000 × 1500 pixels</b>. Much taller images may be
+cut off in the feed and can get less reach. Source: <a href="https://buffer.com/resources/social-media-image-sizes/" rel="noopener">Buffer, social media image sizes</a> (checked December 2026). Platforms change layouts often, so treat the overlay as a guide.
+</p>
+
+<h2>Is my image uploaded?</h2>
+<p>
+No. The image is read, resized and saved by your own browser.
+FileToWhere does not receive a copy of it.
+</p>
+
+</section>
+
+<section class="related-tools" aria-labelledby="related-h">
+<h2 id="related-h">More free tools</h2>
+<div class="tools-grid">
+
+<a class="tool-card" href="/resize-image-for-facebook-cover">
+<div class="tool-card-icon">📘</div>
+<h3>Facebook Cover</h3>
+<p>851 × 315 with phone crop marked.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-facebook-profile-picture">
+<div class="tool-card-icon">🧑</div>
+<h3>Facebook Profile Picture</h3>
+<p>Square, with a round preview.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-x-header">
+<div class="tool-card-icon">✖️</div>
+<h3>X (Twitter) Header</h3>
+<p>1500 × 500 header.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-x-profile-picture">
+<div class="tool-card-icon">🔵</div>
+<h3>X Profile Picture</h3>
+<p>400 × 400 under 2 MB.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-instagram-post">
+<div class="tool-card-icon">📸</div>
+<h3>Instagram Post</h3>
+<p>4:5 at 1080 × 1350.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-linkedin-banner">
+<div class="tool-card-icon">🏞️</div>
+<h3>LinkedIn Banner</h3>
+<p>1584 × 396 background photo.</p>
+</a>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+<strong>FileToWhere</strong>
+— Prepare files for where they need to go.
+<p>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/contact">Contact</a>
+</p>
+</footer>
+
+<script src="/js/youtube-thumbnail.js"></script>
+</body>
+</html>

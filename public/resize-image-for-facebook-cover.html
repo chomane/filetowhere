@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Resize Image for Facebook Cover Photo (851×315) — FileToWhere</title>
+
+<meta name="description"
+content="Fit any image to a Facebook cover photo at 851×315, with the part phones show and the profile picture overlap marked. Free, private, in your browser.">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://filetowhere.com/resize-image-for-facebook-cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FileToWhere">
+<meta property="og:title" content="Resize Image for Facebook Cover Photo (851×315) — FileToWhere">
+<meta property="og:description" content="Fit any image to a Facebook cover photo at 851×315, with the part phones show and the profile picture overlap marked. Free, private, in your browser.">
+<meta property="og:url" content="https://filetowhere.com/resize-image-for-facebook-cover">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Resize Image for Facebook Cover Photo (851×315)", "url": "https://filetowhere.com/resize-image-for-facebook-cover", "description": "Fit any image to a Facebook cover photo at 851×315, with the part phones show and the profile picture overlap marked. Free, private, in your browser.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (runs in your web browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "FileToWhere", "url": "https://filetowhere.com/"}}</script>
+</head>
+
+<body data-dest="Facebook" data-side-crop="0.6580" data-avatar="0.136,0.98,0.099" data-slug="facebook-cover" data-max-mb="10" data-min-width="720" data-guide="header" data-done-hint="Upload it on Facebook: open your profile or Page and click Edit cover photo.">
+
+
+<header>
+<a href="/" class="logo">FileTo<span>Where?</span></a>
+<nav>
+<a href="/#youtube-tools">YouTube Tools</a>
+<a href="/#instagram-tools">Instagram Tools</a>
+<a href="/#linkedin-tools">LinkedIn Tools</a>
+<a href="/#email-tools">Email Tools</a>
+<a href="/privacy">Privacy</a>
+</nav>
+</header>
+
+<main class="tool-page">
+
+<section class="tool-page-header">
+<div class="hero-badge">Destination: Facebook cover photo</div>
+<h1>Resize Image for Facebook Cover Photo</h1>
+<p>
+Facebook shows the whole cover on computers but crops the sides on phones, and your profile picture covers the lower left.
+Frame your image with both in view and download it. Your image never leaves your browser.
+</p>
+</section>
+
+<section class="tool-panel">
+
+<label class="drop-zone" id="dropZone" for="imageFile">
+<input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif">
+<strong>Choose an image</strong> or drop it here
+<span class="drop-hint">JPG, PNG, WebP, GIF or BMP</span>
+</label>
+
+<p class="tool-status" id="status" role="status" aria-live="polite">No image selected yet.</p>
+
+<div class="tool-workspace" id="workspace" hidden>
+
+<div class="editor-col">
+<div class="canvas-frame">
+<canvas id="editCanvas" width="1276" height="472" aria-label="Preview. Drag to reposition the image."></canvas>
+</div>
+<p class="canvas-help">Drag and zoom to frame the cover. Keep text inside the dashed box so phones show it, and away from the shaded circle.</p>
+
+<div class="source-facts">
+<span>Original: <b id="srcDims">–</b></span>
+<span><b id="srcBytes">–</b></span>
+<span id="srcName" class="file-name"></span>
+</div>
+</div>
+
+<div class="controls-col">
+
+<fieldset class="control-group">
+<legend>Framing</legend>
+<label class="choice"><input type="radio" name="mode" value="fill" checked> Fill the frame (crop edges)</label>
+<label class="choice"><input type="radio" name="mode" value="blur"> Show whole image, blurred background</label>
+<label class="choice"><input type="radio" name="mode" value="color"> Show whole image, solid background
+<input type="color" id="bgColor" value="#000000" aria-label="Background color"></label>
+</fieldset>
+
+<div class="control-group" id="zoomGroup">
+<label for="zoom">Zoom <span id="zoomValue">100%</span></label>
+<input type="range" id="zoom" min="100" max="300" value="100" step="1">
+<button type="button" class="link-btn" id="resetBtn">Reset position</button>
+</div>
+
+<fieldset class="control-group">
+<legend>Size</legend>
+<label class="choice"><input type="radio" name="size" value="1702x630" checked> <span class="nw">1702 × 630</span> <small>(sharp on high-resolution screens)</small></label>
+<label class="choice"><input type="radio" name="size" value="851x315"> <span class="nw">851 × 315</span> <small>(Facebook's standard size)</small></label>
+</fieldset>
+
+<fieldset class="control-group">
+<legend>File type</legend>
+<label class="choice"><input type="radio" name="format" value="jpeg" checked> JPG <small>(photos, smaller file)</small></label>
+<label class="choice"><input type="radio" name="format" value="png"> PNG <small>(sharp text and graphics)</small></label>
+</fieldset>
+
+<p class="tool-warning" id="warning" hidden></p>
+
+<button type="button" class="primary-btn" id="downloadBtn" disabled>Download Facebook cover</button>
+<p class="result-facts" id="result" aria-live="polite"></p>
+
+</div>
+</div>
+
+<div class="feed-preview" id="feedPreview" hidden>
+<h2>How it looks on Facebook</h2>
+<p class="tools-intro">Approximate crops on a computer and a phone.</p>
+<div class="feed-row">
+<figure class="feed-card">
+<div class="feed-thumb" style="width:400px"><canvas class="mini" width="400" height="148" data-crop="0,0,1,1"></canvas></div>
+<figcaption><b>Computer</b><span>Whole cover</span></figcaption>
+</figure>
+<figure class="feed-card">
+<div class="feed-thumb" style="width:240px"><canvas class="mini" width="240" height="135" data-crop="0.171,0,0.658,1"></canvas></div>
+<figcaption><b>Phone</b><span>Sides cropped</span></figcaption>
+</figure>
+</div>
+</div>
+
+</section>
+
+<section class="info-home">
+
+<h2>Facebook cover photo size</h2>
+<p>
+Upload covers at <b>851 × 315 pixels</b> or larger at the same shape, at least 720 pixels wide.
+On phones Facebook shows a taller <b>640 × 360</b> view, which cuts off the left and right edges.
+Source: <a href="https://buffer.com/resources/social-media-image-sizes/" rel="noopener">Buffer, social media image sizes</a> (checked December 2026). Platforms change layouts often, so treat the overlay as a guide.
+</p>
+
+<h2>Where should text go?</h2>
+<p>
+Keep words and logos in the middle of the image, inside the dashed box, and away from the lower
+left where your profile picture sits.
+</p>
+
+<h2>Is my image uploaded?</h2>
+<p>
+No. The image is read, resized and saved by your own browser.
+FileToWhere does not receive a copy of it.
+</p>
+
+</section>
+
+<section class="related-tools" aria-labelledby="related-h">
+<h2 id="related-h">More free tools</h2>
+<div class="tools-grid">
+
+<a class="tool-card" href="/resize-image-for-facebook-profile-picture">
+<div class="tool-card-icon">🧑</div>
+<h3>Facebook Profile Picture</h3>
+<p>Square, with a round preview.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-x-header">
+<div class="tool-card-icon">✖️</div>
+<h3>X (Twitter) Header</h3>
+<p>1500 × 500 header.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-x-profile-picture">
+<div class="tool-card-icon">🔵</div>
+<h3>X Profile Picture</h3>
+<p>400 × 400 under 2 MB.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-pinterest-pin">
+<div class="tool-card-icon">📌</div>
+<h3>Pinterest Pin</h3>
+<p>2:3 at 1000 × 1500.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-instagram-post">
+<div class="tool-card-icon">📸</div>
+<h3>Instagram Post</h3>
+<p>4:5 at 1080 × 1350.</p>
+</a>
+
+<a class="tool-card" href="/resize-image-for-linkedin-banner">
+<div class="tool-card-icon">🏞️</div>
+<h3>LinkedIn Banner</h3>
+<p>1584 × 396 background photo.</p>
+</a>
+
+</div>
+</section>
+
+</main>
+
+<footer>
+<strong>FileToWhere</strong>
+— Prepare files for where they need to go.
+<p>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+<a href="/contact">Contact</a>
+</p>
+</footer>
+
+<script src="/js/youtube-thumbnail.js"></script>
+</body>
+</html>
