@@ -668,3 +668,19 @@ footer a {
   border-radius: 6px;
   font: inherit;
 }
+
+.pdf-controls {
+  max-width: 520px;
+  margin: 20px auto 0;
+}
+
+#downloadLink {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  margin-top: 10px;
+}
+
+#downloadLink[hidden] {
+  display: none;
+}
